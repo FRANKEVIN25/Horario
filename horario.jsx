@@ -1,5 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
-import { Plus, X, Trash2, MapPin, Bell, CheckCircle2, Circle } from "lucide-react";
+import { Plus, X, Trash2, MapPin, Bell, CheckCircle2, Circle, LogOut } from "lucide-react";
+import { supabase } from "./supabaseClient.js";
+import Auth from "./Auth.jsx";
+import { fetchCourses, insertCourse, updateCourse, deleteCourseRow, insertCoursesBulk, fetchTasks, insertTask, updateTaskDone, deleteTaskRow } from "./db.js";
 
 const DAYS = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB"];
 const DAY_LABELS = { LUN: "Lunes", MAR: "Martes", MIE: "Miércoles", JUE: "Jueves", VIE: "Viernes", SAB: "Sábado" };
@@ -98,47 +101,55 @@ function relativeLabel(task, now) {
   return fmtDateShort(due);
 }
 
-function loadKey(key) {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
-  } catch (e) {
-    return null;
+export default function App() {
+  const [session, setSession] = useState(undefined); // undefined = comprobando, null = sin sesión
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  if (session === undefined) {
+    return (
+      <div style={{ background: "#F5F6FA", minHeight: "100vh", color: "#6B7280" }} className="w-full flex items-center justify-center text-sm">
+        Cargando…
+      </div>
+    );
   }
-}
-function saveKey(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) {
-    /* best effort: private browsing / storage full / disabled */
-  }
+  if (!session) return <Auth />;
+  return <Bitacora session={session} />;
 }
 
-export default function Bitacora() {
-  const [courses, setCourses] = useState(seedCourses);
+function Bitacora({ session }) {
+  const [courses, setCourses] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [now, setNow] = useState(new Date());
   const [courseModal, setCourseModal] = useState(null);
   const [taskForm, setTaskForm] = useState({ title: "", dueDate: "", dueTime: "23:59", course: "", priority: "Media" });
 
   useEffect(() => {
-    const c = loadKey("bitacora:courses");
-    if (c) setCourses(c);
-    const t = loadKey("bitacora:tasks");
-    if (t) setTasks(t);
-    setLoaded(true);
+    (async () => {
+      try {
+        let [c, t] = await Promise.all([fetchCourses(), fetchTasks()]);
+        // Primera vez que este usuario entra: precarga el horario de ejemplo.
+        if (c.length === 0 && !session.user.user_metadata?.seeded) {
+          c = await insertCoursesBulk(seedCourses);
+          await supabase.auth.updateUser({ data: { seeded: true } });
+        }
+        setCourses(c);
+        setTasks(t);
+      } catch (err) {
+        setLoadError(err.message || "No se pudo cargar tu información.");
+      } finally {
+        setLoaded(true);
+      }
+    })();
     const id = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    if (loaded) saveKey("bitacora:courses", courses);
-  }, [courses, loaded]);
-
-  useEffect(() => {
-    if (loaded) saveKey("bitacora:tasks", tasks);
-  }, [tasks, loaded]);
+  }, [session.user.id]);
 
   const courseColors = useMemo(() => {
     const map = {};
@@ -172,32 +183,70 @@ export default function Bitacora() {
   const nowTop = ((now.getHours() * 60 + now.getMinutes() - START_HOUR * 60) / 60) * HOUR_PX;
   const showNowLine = todayIdx >= 0 && now.getHours() >= START_HOUR && now.getHours() < END_HOUR;
 
-  function saveCourse(form) {
-    if (form.id) {
-      setCourses((prev) => prev.map((c) => (c.id === form.id ? form : c)));
-    } else {
-      setCourses((prev) => [...prev, { ...form, id: `c${Date.now()}` }]);
+  async function saveCourse(form) {
+    try {
+      if (form.id) {
+        const saved = await updateCourse(form.id, form);
+        setCourses((prev) => prev.map((c) => (c.id === saved.id ? saved : c)));
+      } else {
+        const saved = await insertCourse(form);
+        setCourses((prev) => [...prev, saved]);
+      }
+      setCourseModal(null);
+    } catch (err) {
+      setLoadError(err.message || "No se pudo guardar el curso.");
     }
-    setCourseModal(null);
   }
-  function deleteCourse(id) {
-    setCourses((prev) => prev.filter((c) => c.id !== id));
-    setCourseModal(null);
+  async function deleteCourse(id) {
+    try {
+      await deleteCourseRow(id);
+      setCourses((prev) => prev.filter((c) => c.id !== id));
+      setCourseModal(null);
+    } catch (err) {
+      setLoadError(err.message || "No se pudo eliminar el curso.");
+    }
   }
-  function addTask(e) {
+  async function addTask(e) {
     e.preventDefault();
     if (!taskForm.title.trim() || !taskForm.dueDate) return;
-    setTasks((prev) => [
-      ...prev,
-      { id: `t${Date.now()}`, title: taskForm.title.trim(), dueDate: taskForm.dueDate, dueTime: taskForm.dueTime || "23:59", course: taskForm.course, priority: taskForm.priority, done: false },
-    ]);
-    setTaskForm({ title: "", dueDate: "", dueTime: "23:59", course: "", priority: "Media" });
+    try {
+      const saved = await insertTask({
+        title: taskForm.title.trim(),
+        dueDate: taskForm.dueDate,
+        dueTime: taskForm.dueTime || "23:59",
+        course: taskForm.course,
+        priority: taskForm.priority,
+      });
+      setTasks((prev) => [...prev, saved]);
+      setTaskForm({ title: "", dueDate: "", dueTime: "23:59", course: "", priority: "Media" });
+    } catch (err) {
+      setLoadError(err.message || "No se pudo guardar la tarea.");
+    }
   }
-  function toggleTask(id) {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  async function toggleTask(id) {
+    const target = tasks.find((t) => t.id === id);
+    if (!target) return;
+    const nextDone = !target.done;
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: nextDone } : t)));
+    try {
+      await updateTaskDone(id, nextDone);
+    } catch (err) {
+      setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !nextDone } : t)));
+      setLoadError(err.message || "No se pudo actualizar la tarea.");
+    }
   }
-  function deleteTask(id) {
+  async function deleteTask(id) {
+    const prevTasks = tasks;
     setTasks((prev) => prev.filter((t) => t.id !== id));
+    try {
+      await deleteTaskRow(id);
+    } catch (err) {
+      setTasks(prevTasks);
+      setLoadError(err.message || "No se pudo eliminar la tarea.");
+    }
+  }
+  async function signOut() {
+    await supabase.auth.signOut();
   }
 
   const sortedTasks = useMemo(() => {
@@ -226,14 +275,35 @@ export default function Bitacora() {
           <h1 className="font-display text-2xl sm:text-3xl font-semibold">Bitácora</h1>
           <p className="text-sm" style={{ color: UI.inkSoft }}>tu semana, en orden</p>
         </div>
-        <div className="text-right">
-          <div className="font-mono text-lg sm:text-xl" style={{ color: UI.primary }}>{fmtTime(now)}</div>
-          <div className="text-xs capitalize" style={{ color: UI.inkSoft }}>
-            {now.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })}
+        <div className="flex items-start gap-3">
+          <div className="text-right">
+            <div className="font-mono text-lg sm:text-xl" style={{ color: UI.primary }}>{fmtTime(now)}</div>
+            <div className="text-xs capitalize" style={{ color: UI.inkSoft }}>
+              {now.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })}
+            </div>
           </div>
+          <button
+            onClick={signOut}
+            title={`Cerrar sesión (${session.user.email})`}
+            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg mt-0.5"
+            style={{ background: UI.primarySoft, color: UI.primary }}
+          >
+            <LogOut size={13} />
+            <span className="hidden sm:inline">Salir</span>
+          </button>
         </div>
       </header>
 
+      {loadError && (
+        <div className="rounded-xl px-3 py-2 mb-4 text-xs flex items-center justify-between" style={{ background: "#FBEAEA", color: "#B3261E" }}>
+          <span>{loadError}</span>
+          <button onClick={() => setLoadError("")} className="font-medium">✕</button>
+        </div>
+      )}
+
+      {!loaded ? (
+        <p className="text-sm" style={{ color: UI.inkSoft }}>Cargando tu bitácora…</p>
+      ) : (
       <div className="flex flex-col lg:flex-row gap-4 lg:items-start">
         {/* ALERTAS */}
         <aside className="lg:w-60 flex-shrink-0 order-1">
@@ -438,6 +508,7 @@ export default function Bitacora() {
           </div>
         </aside>
       </div>
+      )}
 
       {courseModal && (
         <CourseModal initial={courseModal === "new" ? null : courseModal} onClose={() => setCourseModal(null)} onSave={saveCourse} onDelete={deleteCourse} />
