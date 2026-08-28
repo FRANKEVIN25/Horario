@@ -2,7 +2,7 @@
 
 Horario semanal y lista de tareas con fechas límite, hecho con React + Vite + Tailwind CSS. Cada usuario inicia sesión con su correo y contraseña (Supabase Auth), y sus cursos/tareas se guardan en una base de datos Postgres (Supabase) protegida por Row Level Security — accesibles desde cualquier dispositivo con esas credenciales.
 
-**Demo:** https://frankevin25.github.io/bitacora-horario/
+**Demo:** https://frankevin25.github.io/Horario/
 
 ## Funcionalidad
 
@@ -19,7 +19,7 @@ Horario semanal y lista de tareas con fechas límite, hecho con React + Vite + T
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega y ejecuta [supabase/schema.sql](supabase/schema.sql) — crea las tablas `courses`/`tasks` y las políticas de Row Level Security (cada usuario solo ve sus propias filas).
 3. En **Settings → API**, copia la **Project URL** y la key **anon / public** (segura de exponer en el frontend).
-4. En **Authentication → URL Configuration**, agrega la URL de despliegue (p. ej. `https://frankevin25.github.io/bitacora-horario/`) como Site URL / Redirect URL, para que los correos de confirmación redirijan bien.
+4. En **Authentication → URL Configuration**, agrega la URL de despliegue (p. ej. `https://frankevin25.github.io/Horario/`) como Site URL / Redirect URL, para que los correos de confirmación redirijan bien.
 
 ## Desarrollo local
 
