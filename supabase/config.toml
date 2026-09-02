@@ -1,0 +1,13 @@
+# Configuración del proyecto Supabase.
+#
+# `supabase link` completa project_id la primera vez que enlazas el repo con tu
+# proyecto. El resto está aquí para que la postura de seguridad de las funciones
+# quede escrita en el repositorio y no dependa de acordarse de un flag del CLI.
+
+[functions.ai-coach]
+# Supabase rechaza la invocación si el JWT de la sesión no es válido. Es lo que
+# impide que alguien llame al asistente sin haber iniciado sesión y consuma la
+# cuota de Gemini. Es el valor por defecto del CLI, pero desplegar con
+# --no-verify-jwt lo desactivaría en silencio: dejarlo explícito hace que ese
+# cambio tenga que ser deliberado y quede en el historial de git.
+verify_jwt = true
