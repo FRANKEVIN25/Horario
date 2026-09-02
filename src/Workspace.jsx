@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import AppHeader from "./components/AppHeader.jsx";
 import Spinner from "./components/Spinner.jsx";
+import NowNextCard from "./features/schedule/NowNextCard.jsx";
 import SchedulePanel from "./features/schedule/SchedulePanel.jsx";
 import SettingsModal from "./features/settings/SettingsModal.jsx";
 import DeadlinePanel from "./features/tasks/DeadlinePanel.jsx";
@@ -33,57 +34,76 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
   );
 
   return (
-    <div className="w-full min-h-full p-3 sm:p-5 lg:p-6 max-w-[1600px] mx-auto">
-      <AppHeader
-        now={now}
-        user={user}
-        displayName={profile.displayName}
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-        onSignOut={() => supabase.auth.signOut()}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
-
-      {ws.loading ? (
-        <div className="flex items-center justify-center py-24">
-          <Spinner size={20} label="Cargando tu bitácora…" />
+    <div className="w-full min-h-full">
+      <div
+        className="sticky top-0 z-30 px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-2"
+        style={{
+          background: "color-mix(in srgb, var(--bg) 82%, transparent)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+        }}
+      >
+        <div className="max-w-[1600px] mx-auto">
+          <AppHeader
+            now={now}
+            user={user}
+            displayName={profile.displayName}
+            theme={theme}
+            onToggleTheme={onToggleTheme}
+            onSignOut={() => supabase.auth.signOut()}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
         </div>
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)_20rem] xl:grid-cols-[16rem_minmax(0,1fr)_21rem] items-start">
-          {/* Alertas — primero en móvil porque es lo más urgente */}
-          <div className="order-1 lg:order-1">
-            <DeadlinePanel tasks={ws.tasks} now={now} onToggle={ws.toggleTask} />
-          </div>
+      </div>
 
-          <div className="order-3 lg:order-2 min-w-0">
-            <SchedulePanel
-              courses={ws.courses}
-              colors={colors}
-              now={now}
-              freeSlots={[]}
-              onSaveCourse={ws.saveCourse}
-              onDeleteCourse={ws.removeCourse}
-              onImportSample={ws.importCourses}
-            />
+      <div className="px-3 sm:px-5 lg:px-6 pb-6 max-w-[1600px] mx-auto">
+        {ws.loading ? (
+          <div className="flex items-center justify-center py-28">
+            <Spinner size={20} label="Cargando tu bitácora…" />
           </div>
+        ) : (
+          <>
+            <div className="mb-4">
+              <NowNextCard courses={ws.courses} colors={colors} now={now} />
+            </div>
 
-          <div className="order-2 lg:order-3">
-            <section className="panel p-4">
-              <h2 className="font-display text-sm font-semibold mb-3">Mis tareas</h2>
-              <div className="pb-4 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
-                <TaskComposer courseNames={courseNames} onAdd={ws.addTask} />
+            <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)_20rem] xl:grid-cols-[16rem_minmax(0,1fr)_21rem] items-start">
+              {/* Alertas — primero en móvil porque es lo más urgente */}
+              <div className="order-1 lg:order-1">
+                <DeadlinePanel tasks={ws.tasks} now={now} onToggle={ws.toggleTask} />
               </div>
-              <TaskList
-                tasks={ws.tasks}
-                colors={colors}
-                now={now}
-                onToggle={ws.toggleTask}
-                onDelete={ws.removeTask}
-              />
-            </section>
-          </div>
-        </div>
-      )}
+
+              <div className="order-3 lg:order-2 min-w-0">
+                <SchedulePanel
+                  courses={ws.courses}
+                  colors={colors}
+                  now={now}
+                  freeSlots={[]}
+                  onSaveCourse={ws.saveCourse}
+                  onDeleteCourse={ws.removeCourse}
+                  onImportSample={ws.importCourses}
+                />
+              </div>
+
+              <div className="order-2 lg:order-3">
+                <section className="panel p-4">
+                  <h2 className="font-display text-sm font-semibold mb-3">Mis tareas</h2>
+                  <div className="pb-4 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
+                    <TaskComposer courseNames={courseNames} onAdd={ws.addTask} />
+                  </div>
+                  <TaskList
+                    tasks={ws.tasks}
+                    colors={colors}
+                    now={now}
+                    onToggle={ws.toggleTask}
+                    onDelete={ws.removeTask}
+                  />
+                </section>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
 
       {settingsOpen && (
         <SettingsModal

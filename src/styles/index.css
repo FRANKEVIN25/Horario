@@ -215,3 +215,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* --- Detalles finos ------------------------------------------------------ */
+
+::selection { background: color-mix(in srgb, var(--primary) 25%, transparent); }
+
+/* Evita que el layout salte cuando aparece la barra de scroll vertical. */
+html { scrollbar-gutter: stable; }

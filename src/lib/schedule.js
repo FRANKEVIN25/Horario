@@ -107,3 +107,42 @@ export function sortCourses(courses) {
     (a, b) => (DAY_INDEX[a.day] ?? 99) - (DAY_INDEX[b.day] ?? 99) || (toMinutes(a.start) ?? 0) - (toMinutes(b.start) ?? 0),
   );
 }
+
+/**
+ * Qué está pasando ahora y qué viene después.
+ *
+ * `next` mira más allá del día actual: si ya terminaron las clases de hoy,
+ * devuelve la primera de los próximos días para que la tarjeta nunca quede
+ * vacía a media semana.
+ */
+export function currentAndNext(courses, now) {
+  const todayIdx = now.getDay() === 0 ? 6 : now.getDay() - 1;
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+
+  const withTimes = courses
+    .map((c) => ({ ...c, startMin: toMinutes(c.start), endMin: toMinutes(c.end) }))
+    .filter((c) => c.startMin !== null && c.endMin !== null && DAY_INDEX[c.day] !== undefined);
+
+  const current =
+    withTimes.find((c) => DAY_INDEX[c.day] === todayIdx && c.startMin <= nowMin && c.endMin > nowMin) || null;
+
+  // Distancia en minutos desde ahora hasta el inicio del curso, dando la vuelta
+  // a la semana si hace falta.
+  const minutesUntil = (c) => {
+    const dayDelta = (DAY_INDEX[c.day] - todayIdx + 7) % 7;
+    const delta = dayDelta * 1440 + c.startMin - nowMin;
+    return delta <= 0 ? delta + 7 * 1440 : delta;
+  };
+
+  const upcoming = withTimes
+    .filter((c) => c !== current)
+    .map((c) => ({ course: c, in: minutesUntil(c) }))
+    .sort((a, b) => a.in - b.in);
+
+  return {
+    current,
+    next: upcoming[0]?.course ?? null,
+    minutesToNext: upcoming[0]?.in ?? null,
+    minutesLeft: current ? current.endMin - nowMin : null,
+  };
+}

@@ -55,11 +55,9 @@ export default function WeekGrid({ courses, colors, now, onSelectCourse, freeSlo
   return (
     <div className="overflow-x-auto scroll-area">
       <div style={{ minWidth: Math.max(560, days.length * 108 + GUTTER) }}>
-        {/* Cabecera de días, pegada arriba al hacer scroll vertical */}
-        <div
-          className="flex sticky top-0 z-20 pb-2"
-          style={{ background: "var(--panel)" }}
-        >
+        {/* Cabecera de días. Queda fuera del área que hace scroll vertical, así
+            que permanece visible sin necesidad de position: sticky. */}
+        <div className="flex pb-2">
           <div style={{ width: GUTTER }} />
           {days.map((day, i) => (
             <div key={day} className="flex-1 text-center px-1">
