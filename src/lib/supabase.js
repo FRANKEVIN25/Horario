@@ -43,6 +43,8 @@ export function humanError(error, fallback = "Algo salió mal. Intenta de nuevo.
     ["Failed to fetch", "Sin conexión con el servidor. Revisa tu internet."],
     ["JWT expired", "Tu sesión expiró. Vuelve a iniciar sesión."],
     ["new row violates row-level security", "No tienes permiso para guardar ahí."],
+    ["courses_sin_duplicados_idx", "Ya tienes ese curso ese día y a esa hora."],
+    ["duplicate key value", "Eso ya existe: no se puede guardar dos veces."],
   ];
   for (const [needle, human] of table) if (msg.includes(needle)) return human;
   return msg;

@@ -98,6 +98,31 @@ alter table public.courses add constraint courses_time_format_check
      and end_time   ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
      and end_time > start_time);
 
+-- Elimina cursos repetidos y prohíbe que vuelvan a aparecer.
+--
+-- El efecto de carga original insertaba el horario de ejemplo dos veces bajo
+-- StrictMode, así que una cuenta podía acabar con el mismo bloque tres veces.
+-- La rejilla los dibujaba en columnas paralelas (correctamente: se solapan),
+-- y parecía un fallo de dibujo cuando era un fallo de datos.
+--
+-- Se conserva la fila más antigua de cada grupo.
+delete from public.courses
+where id in (
+  select id from (
+    select id, row_number() over (
+      partition by user_id, name, day, start_time, end_time
+      order by created_at, id
+    ) as rn
+    from public.courses
+  ) t
+  where rn > 1
+);
+
+-- El mismo curso, el mismo día y a la misma hora no tiene ningún significado
+-- útil. Con el índice único, un doble clic o un reintento ya no puede crearlo.
+create unique index if not exists courses_sin_duplicados_idx
+  on public.courses(user_id, name, day, start_time, end_time);
+
 -- ----------------------------------------------------------------------------
 -- 3. Tareas
 -- ----------------------------------------------------------------------------

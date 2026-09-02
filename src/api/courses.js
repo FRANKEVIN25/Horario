@@ -55,10 +55,20 @@ export async function deleteCourse(id) {
   if (error) throw error;
 }
 
+/**
+ * Alta en bloque, para el horario de ejemplo.
+ *
+ * Usa upsert ignorando duplicados en vez de insert: si el usuario ya tiene
+ * alguno de esos bloques, se saltan en silencio en lugar de que el índice único
+ * haga fallar la importación entera por una sola coincidencia.
+ */
 export async function createCourses(courses, userId) {
   const { data, error } = await supabase
     .from("courses")
-    .insert(courses.map((c) => toRow(c, userId)))
+    .upsert(courses.map((c) => toRow(c, userId)), {
+      onConflict: "user_id,name,day,start_time,end_time",
+      ignoreDuplicates: true,
+    })
     .select();
   if (error) throw error;
   return sortCourses(data.map(toCourse));
