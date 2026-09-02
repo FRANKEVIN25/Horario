@@ -84,6 +84,7 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
                 <SchedulePanel
                   courses={ws.courses}
                   colors={colors}
+                  now={now}
                   freeSlots={slots}
                   onSaveCourse={ws.saveCourse}
                   onDeleteCourse={ws.removeCourse}
