@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens.
+   Un solo lugar define el color. Los componentes usan var(--…) y nunca
+   hex sueltos, así el modo oscuro es un intercambio de valores y no una
+   reescritura de cada componente.
+   ------------------------------------------------------------------------ */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Consolas", monospace;
+}
+
+:root {
+  color-scheme: light;
+
+  /* superficies */
+  --bg: #f4f5f9;
+  --bg-grad: radial-gradient(1200px 600px at 15% -10%, #e9ecfb 0%, transparent 60%),
+             radial-gradient(900px 500px at 110% 10%, #fdeee9 0%, transparent 55%);
+  --panel: #ffffff;
+  --panel-soft: #fafbfd;
+  --panel-raised: #ffffff;
+  --border: #e3e6ef;
+  --border-strong: #d2d7e5;
+
+  /* texto */
+  --ink: #171c2e;
+  --ink-soft: #626b85;
+  --ink-faint: #949cb2;
+
+  /* marca */
+  --primary: #454b91;
+  --primary-hover: #383d7d;
+  --primary-ink: #ffffff;
+  --primary-soft: #eceefb;
+  --primary-soft-ink: #3b4085;
+  --accent: #e0563a;
+  --accent-soft: #fdeae4;
+
+  /* estados */
+  --danger: #b3261e;
+  --danger-soft: #fbeaea;
+  --warn: #b45309;
+  --warn-soft: #fdf1e3;
+  --caution: #86690c;
+  --caution-soft: #fdf8e3;
+  --ok: #12734b;
+  --ok-soft: #e7f5ee;
+  --neutral-soft: #eef0f5;
+  --neutral-ink: #4a5468;
+
+  --ring: #454b9155;
+  --shadow-sm: 0 1px 2px rgb(16 22 45 / 0.05);
+  --shadow-md: 0 4px 16px -4px rgb(16 22 45 / 0.10), 0 1px 3px rgb(16 22 45 / 0.05);
+  --shadow-lg: 0 24px 60px -20px rgb(16 22 45 / 0.30);
+  --radius: 14px;
+
+  /* paleta de cursos */
+  --c-indigo-bg: #e8eafc; --c-indigo-br: #c6cbf3; --c-indigo-fg: #3b4085;
+  --c-teal-bg:   #ddf3ef; --c-teal-br:   #b3e3da; --c-teal-fg:   #0e6f66;
+  --c-amber-bg:  #fdf1dc; --c-amber-br:  #f3d8a3; --c-amber-fg:  #8a5b0d;
+  --c-rose-bg:   #fce5e9; --c-rose-br:   #f5bfca; --c-rose-fg:   #9c1f3d;
+  --c-violet-bg: #f0e5fb; --c-violet-br: #d9c4f0; --c-violet-fg: #59219f;
+  --c-sky-bg:    #e0f2fa; --c-sky-br:    #b6e2ef; --c-sky-fg:    #0d6a87;
+  --c-green-bg:  #e2f5ea; --c-green-br:  #bde7cd; --c-green-fg:  #146f45;
+  --c-orange-bg: #fde9d9; --c-orange-br: #f7cba8; --c-orange-fg: #954712;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0e1220;
+  --bg-grad: radial-gradient(1200px 600px at 15% -10%, #1b2140 0%, transparent 60%),
+             radial-gradient(900px 500px at 110% 10%, #2a1c1f 0%, transparent 55%);
+  --panel: #161c2e;
+  --panel-soft: #131828;
+  --panel-raised: #1b2237;
+  --border: #262e45;
+  --border-strong: #333d59;
+
+  --ink: #e7eaf3;
+  --ink-soft: #9aa3bd;
+  --ink-faint: #6d768f;
+
+  --primary: #7c86e8;
+  --primary-hover: #8e97ee;
+  --primary-ink: #0e1220;
+  --primary-soft: #232a4a;
+  --primary-soft-ink: #aeb6f5;
+  --accent: #ff7a5c;
+  --accent-soft: #34201d;
+
+  --danger: #ff8b83; --danger-soft: #35201f;
+  --warn: #f0a75c;   --warn-soft: #33251a;
+  --caution: #e0c765; --caution-soft: #2f2a1a;
+  --ok: #64d0a0;      --ok-soft: #16302a;
+  --neutral-soft: #1e2438; --neutral-ink: #a4adc6;
+
+  --ring: #7c86e866;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 16px -4px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+
+  --c-indigo-bg: #262d52; --c-indigo-br: #3a4478; --c-indigo-fg: #b6bdf7;
+  --c-teal-bg:   #143733; --c-teal-br:   #1f5049; --c-teal-fg:   #7fd9cb;
+  --c-amber-bg:  #372a13; --c-amber-br:  #543f1c; --c-amber-fg:  #efc274;
+  --c-rose-bg:   #3a1c26; --c-rose-br:   #582b39; --c-rose-fg:   #f5a3b6;
+  --c-violet-bg: #2d1f45; --c-violet-br: #452f68; --c-violet-fg: #ccaaf5;
+  --c-sky-bg:    #12303e; --c-sky-br:    #1c475b; --c-sky-fg:    #86cfe8;
+  --c-green-bg:  #163324; --c-green-br: #23503a; --c-green-fg: #85dbaa;
+  --c-orange-bg: #3a2416; --c-orange-br: #573621; --c-orange-fg: #f0b184;
+}
+
+/* ------------------------------------------------------------------------ */
+
+* { border-color: var(--border); }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display { font-family: var(--font-display); letter-spacing: -0.015em; }
+.font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Foco visible y consistente en toda la app (antes: outline-none a secas). */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Controles de formulario */
+.field {
+  width: 100%;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.875rem;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.field::placeholder { color: var(--ink-faint); }
+.field:hover { border-color: var(--border-strong); }
+.field:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.field-sm { padding: 0.35rem 0.55rem; font-size: 0.78rem; border-radius: 9px; }
+
+/* En modo oscuro los date/time pickers nativos se ven negros sobre negro. */
+:root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+:root[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .08s ease, opacity .15s ease;
+  white-space: nowrap;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-primary { background: var(--primary); color: var(--primary-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+.btn-soft { background: var(--primary-soft); color: var(--primary-soft-ink); }
+.btn-soft:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary); }
+
+.btn-ghost { background: transparent; color: var(--ink-soft); border-color: var(--border); }
+.btn-ghost:hover:not(:disabled) { background: var(--panel-soft); color: var(--ink); border-color: var(--border-strong); }
+
+.btn-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-danger:hover:not(:disabled) { border-color: var(--danger); }
+
+/* Scrollbars discretas dentro de los paneles */
+.scroll-area { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.scroll-area::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-area::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+.scroll-area::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-in { animation: fade-up .18s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
