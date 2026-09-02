@@ -67,6 +67,19 @@ alter table public.courses drop constraint if exists courses_name_check;
 alter table public.courses add constraint courses_name_check
   check (length(btrim(name)) between 1 and 120);
 
+-- Normaliza horas guardadas antes de que existiera el CHECK ("7:00", "07:00:00",
+-- con espacios). Sin esto, aplicar la restricción sobre datos ya existentes falla
+-- con "check constraint is violated by some row" y toda la migración hace rollback.
+update public.courses
+set start_time = to_char(btrim(start_time)::time, 'HH24:MI')
+where btrim(start_time) ~ '^[0-9]{1,2}:[0-9]{1,2}(:[0-9]{1,2})?$'
+  and btrim(start_time) !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$';
+
+update public.courses
+set end_time = to_char(btrim(end_time)::time, 'HH24:MI')
+where btrim(end_time) ~ '^[0-9]{1,2}:[0-9]{1,2}(:[0-9]{1,2})?$'
+  and btrim(end_time) !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$';
+
 -- "HH:MM" en 24 h. Antes cualquier texto entraba, incluida una hora imposible.
 alter table public.courses drop constraint if exists courses_time_format_check;
 alter table public.courses add constraint courses_time_format_check
@@ -104,6 +117,11 @@ alter table public.tasks add constraint tasks_title_check
 alter table public.tasks drop constraint if exists tasks_estimate_min_check;
 alter table public.tasks add constraint tasks_estimate_min_check
   check (estimate_min between 5 and 1440);
+
+update public.tasks
+set due_time = to_char(btrim(due_time)::time, 'HH24:MI')
+where btrim(due_time) ~ '^[0-9]{1,2}:[0-9]{1,2}(:[0-9]{1,2})?$'
+  and btrim(due_time) !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$';
 
 alter table public.tasks drop constraint if exists tasks_time_format_check;
 alter table public.tasks add constraint tasks_time_format_check
