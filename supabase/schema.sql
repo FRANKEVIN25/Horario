@@ -80,6 +80,17 @@ set end_time = to_char(btrim(end_time)::time, 'HH24:MI')
 where btrim(end_time) ~ '^[0-9]{1,2}:[0-9]{1,2}(:[0-9]{1,2})?$'
   and btrim(end_time) !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$';
 
+-- Endereza las filas guardadas al revés (fin anterior al inicio). El formulario
+-- viejo no validaba el orden, así que dejó pasar cosas como 15:00-14:00, que
+-- evidentemente eran 14:00-15:00. Nota: esto NO contempla clases que cruzan la
+-- medianoche, porque el CHECK de abajo tampoco las admite.
+update public.courses
+set start_time = end_time,
+    end_time   = start_time
+where end_time < start_time
+  and btrim(start_time) ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+  and btrim(end_time)   ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$';
+
 -- "HH:MM" en 24 h. Antes cualquier texto entraba, incluida una hora imposible.
 alter table public.courses drop constraint if exists courses_time_format_check;
 alter table public.courses add constraint courses_time_format_check
