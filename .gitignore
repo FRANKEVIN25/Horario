@@ -27,3 +27,6 @@ supabase/.branches/
 
 # Herramientas locales
 .qodo/
+
+# Archivos temporales de Vite
+vite.config.js.timestamp-*
