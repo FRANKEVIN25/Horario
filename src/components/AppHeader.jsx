@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, LogOut, Moon, Sun } from "lucide-react";
+import { CalendarDays, ChevronDown, LogOut, Moon, Settings, Sun } from "lucide-react";
 import { fmtClock, fmtDateLong } from "../lib/time.js";
 
 /** Cabecera: identidad, reloj, tema y menú de cuenta. */
-export default function AppHeader({ now, user, theme, onToggleTheme, onSignOut }) {
-  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "";
+export default function AppHeader({ now, user, displayName, theme, onToggleTheme, onSignOut, onOpenSettings }) {
 
   return (
     <header className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
@@ -43,13 +42,13 @@ export default function AppHeader({ now, user, theme, onToggleTheme, onSignOut }
           {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
         </button>
 
-        <AccountMenu email={user?.email} name={displayName} onSignOut={onSignOut} />
+        <AccountMenu email={user?.email} name={displayName} onSignOut={onSignOut} onOpenSettings={onOpenSettings} />
       </div>
     </header>
   );
 }
 
-function AccountMenu({ email, name, onSignOut }) {
+function AccountMenu({ email, name, onSignOut, onOpenSettings }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -102,6 +101,18 @@ function AccountMenu({ email, name, onSignOut }) {
             </p>
           </div>
           <div style={{ borderTop: "1px solid var(--border)" }} className="my-1" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onOpenSettings();
+            }}
+            className="w-full flex items-center gap-2 text-xs px-2.5 py-2 rounded-lg hover:bg-[var(--panel-soft)]"
+          >
+            <Settings size={14} />
+            Ajustes y preferencias
+          </button>
           <button
             type="button"
             role="menuitem"

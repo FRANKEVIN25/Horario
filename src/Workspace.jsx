@@ -1,25 +1,30 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import AppHeader from "./components/AppHeader.jsx";
 import Spinner from "./components/Spinner.jsx";
 import SchedulePanel from "./features/schedule/SchedulePanel.jsx";
+import SettingsModal from "./features/settings/SettingsModal.jsx";
 import DeadlinePanel from "./features/tasks/DeadlinePanel.jsx";
 import TaskComposer from "./features/tasks/TaskComposer.jsx";
 import TaskList from "./features/tasks/TaskList.jsx";
 import { buildCourseColors } from "./lib/constants.js";
 import { supabase } from "./lib/supabase.js";
 import { useNow } from "./hooks/useNow.js";
+import { useProfile } from "./hooks/useProfile.js";
 import { useWorkspace } from "./hooks/useWorkspace.js";
 
 /**
  * Espacio de trabajo de un usuario autenticado.
  *
- * Todo lo que se ve aquí sale de las tablas filtradas por Row Level Security,
- * así que dos cuentas distintas nunca comparten datos aunque usen el mismo
- * navegador.
+ * Todo lo que se ve aquí sale de tablas filtradas por Row Level Security, así
+ * que dos cuentas distintas nunca comparten datos aunque usen el mismo
+ * navegador. App monta este componente con key={user.id}, de modo que al
+ * cambiar de sesión el estado se descarta entero en vez de arrastrarse.
  */
 export default function Workspace({ user, theme, onToggleTheme, onError }) {
   const now = useNow();
   const ws = useWorkspace(user.id, onError);
+  const { profile, save: saveProfile } = useProfile(user, onError);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const colors = useMemo(() => buildCourseColors(ws.courses), [ws.courses]);
   const courseNames = useMemo(
@@ -32,9 +37,11 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
       <AppHeader
         now={now}
         user={user}
+        displayName={profile.displayName}
         theme={theme}
         onToggleTheme={onToggleTheme}
         onSignOut={() => supabase.auth.signOut()}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       {ws.loading ? (
@@ -44,11 +51,11 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
       ) : (
         <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)_20rem] xl:grid-cols-[16rem_minmax(0,1fr)_21rem] items-start">
           {/* Alertas — primero en móvil porque es lo más urgente */}
-          <div className="lg:order-1 order-1">
+          <div className="order-1 lg:order-1">
             <DeadlinePanel tasks={ws.tasks} now={now} onToggle={ws.toggleTask} />
           </div>
 
-          <div className="lg:order-2 order-3 min-w-0">
+          <div className="order-3 lg:order-2 min-w-0">
             <SchedulePanel
               courses={ws.courses}
               colors={colors}
@@ -60,7 +67,7 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
             />
           </div>
 
-          <div className="lg:order-3 order-2">
+          <div className="order-2 lg:order-3">
             <section className="panel p-4">
               <h2 className="font-display text-sm font-semibold mb-3">Mis tareas</h2>
               <div className="pb-4 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
@@ -76,6 +83,17 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
             </section>
           </div>
         </div>
+      )}
+
+      {settingsOpen && (
+        <SettingsModal
+          profile={profile}
+          email={user.email}
+          onSave={saveProfile}
+          onClose={() => setSettingsOpen(false)}
+          onWorkspaceReset={ws.reload}
+          onError={onError}
+        />
       )}
     </div>
   );
