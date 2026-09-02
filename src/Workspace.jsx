@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import AppHeader from "./components/AppHeader.jsx";
 import Spinner from "./components/Spinner.jsx";
+import AssistantPanel from "./features/assistant/AssistantPanel.jsx";
 import FreeTimeSummary from "./features/planner/FreeTimeSummary.jsx";
 import PlanPanel from "./features/planner/PlanPanel.jsx";
 import NowNextCard from "./features/schedule/NowNextCard.jsx";
@@ -83,7 +84,6 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
                 <SchedulePanel
                   courses={ws.courses}
                   colors={colors}
-                  now={now}
                   freeSlots={slots}
                   onSaveCourse={ws.saveCourse}
                   onDeleteCourse={ws.removeCourse}
@@ -92,7 +92,16 @@ export default function Workspace({ user, theme, onToggleTheme, onError }) {
                 {ws.courses.length > 0 && <PlanPanel plan={plan} colors={colors} />}
               </div>
 
-              <div className="order-2 lg:order-3">
+              <div className="order-2 lg:order-3 space-y-4">
+                <AssistantPanel
+                  profile={profile}
+                  courses={ws.courses}
+                  tasks={ws.tasks}
+                  slots={slots}
+                  plan={plan}
+                  onError={onError}
+                />
+
                 <section className="panel p-4">
                   <h2 className="font-display text-sm font-semibold mb-3">Mis tareas</h2>
                   <div className="pb-4 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
