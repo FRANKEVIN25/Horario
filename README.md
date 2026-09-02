@@ -54,8 +54,9 @@ En la práctica: si alguien se registra con otro correo, entra a un espacio comp
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega y ejecuta [supabase/schema.sql](supabase/schema.sql). Crea las tablas, los índices, las políticas de RLS y el trigger que da de alta el perfil de cada usuario nuevo. El archivo es idempotente: puedes volver a ejecutarlo entero cuando cambie.
-3. En **Settings → API**, copia la **Project URL** y la key **anon / public** (es segura de exponer en el frontend; RLS es lo que protege los datos).
-4. En **Authentication → URL Configuration**, agrega la URL de despliegue (`https://frankevin25.github.io/Horario/`) como Site URL y como Redirect URL, para que los correos de confirmación y de recuperación vuelvan a la app.
+3. Comprueba que quedó bien: pega [supabase/verify.sql](supabase/verify.sql) en el SQL Editor. No modifica nada, solo lee el catálogo de Postgres y marca OK o REVISAR en cada punto.
+4. En **Settings → API**, copia la **Project URL** y la key **anon / public** (es segura de exponer en el frontend; RLS es lo que protege los datos).
+5. En **Authentication → URL Configuration**, agrega la URL de despliegue (`https://frankevin25.github.io/Horario/`) como Site URL y como Redirect URL, para que los correos de confirmación y de recuperación vuelvan a la app.
 
 ## Desarrollo local
 
