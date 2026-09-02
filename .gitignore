@@ -20,3 +20,10 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Herramientas locales
+.qodo/
