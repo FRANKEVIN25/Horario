@@ -39,12 +39,17 @@ function MissingConfig() {
     <div className="min-h-full w-full flex items-center justify-center p-6">
       <div className="panel p-6 max-w-md">
         <h1 className="font-display text-lg font-semibold mb-2">Falta configurar Supabase</h1>
+        <p className="text-sm leading-relaxed mb-3" style={{ color: "var(--ink-soft)" }}>
+          Tu archivo <code className="font-mono text-xs">.env</code> no tiene credenciales válidas, o
+          todavía conserva los valores de ejemplo (los que van llenos de equis).
+        </p>
         <p className="text-sm leading-relaxed" style={{ color: "var(--ink-soft)" }}>
-          Copia <code className="font-mono text-xs">.env.example</code> a{" "}
-          <code className="font-mono text-xs">.env.local</code> y completa{" "}
+          Copia la <strong>Project URL</strong> y la key <strong>anon / public</strong> desde
+          Supabase → Settings → API, pégalas en{" "}
           <code className="font-mono text-xs">VITE_SUPABASE_URL</code> y{" "}
-          <code className="font-mono text-xs">VITE_SUPABASE_ANON_KEY</code> con los valores de tu proyecto
-          (Supabase → Settings → API). Luego reinicia <code className="font-mono text-xs">npm run dev</code>.
+          <code className="font-mono text-xs">VITE_SUPABASE_ANON_KEY</code>, y reinicia{" "}
+          <code className="font-mono text-xs">npm run dev</code>: Vite solo lee el
+          <code className="font-mono text-xs"> .env</code> al arrancar.
         </p>
       </div>
     </div>

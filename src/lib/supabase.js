@@ -3,9 +3,18 @@ import { createClient } from "@supabase/supabase-js";
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-/** La app puede arrancar sin credenciales para mostrar un mensaje claro en vez
- *  de reventar con "Invalid URL" en la consola. */
-export const isSupabaseConfigured = Boolean(url && anonKey);
+/**
+ * Una URL con el valor de ejemplo todavía puesto es sintácticamente válida, así
+ * que el cliente se crea sin quejarse y el fallo aparece mucho después como un
+ * "Failed to fetch" al iniciar sesión, que parece un problema de internet.
+ * Detectarlo aquí convierte eso en un mensaje que dice qué arreglar.
+ */
+function looksLikePlaceholder(value) {
+  return !value || /x{4,}/i.test(value);
+}
+
+export const isSupabaseConfigured =
+  Boolean(url && anonKey) && !looksLikePlaceholder(url) && !looksLikePlaceholder(anonKey);
 
 export const supabase = isSupabaseConfigured
   ? createClient(url, anonKey, {
