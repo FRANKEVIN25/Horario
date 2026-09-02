@@ -27,6 +27,62 @@
         }
       })();
     </script>
+
+    <script>
+      // Red de seguridad anterior a React.
+      //
+      // El ErrorBoundary de React solo atrapa fallos durante el render. Si un
+      // módulo revienta al evaluarse, React nunca llega a montarse y la página
+      // queda en negro sin una sola pista de qué pasó. Esto escribe el error
+      // dentro de #root para que sea visible sin abrir la consola.
+      (function () {
+        var painted = false;
+
+        function paint(title, detail) {
+          var root = document.getElementById("root");
+          if (painted || !root || root.childElementCount > 0) return;
+          painted = true;
+
+          var box = document.createElement("div");
+          box.setAttribute(
+            "style",
+            "font:14px/1.6 system-ui,sans-serif;max-width:52rem;margin:3rem auto;padding:1.5rem;" +
+              "border:1px solid rgba(179,38,30,.4);border-radius:14px;background:rgba(0,0,0,.25);color:#e7eaf3"
+          );
+
+          var h = document.createElement("h1");
+          h.setAttribute("style", "margin:0 0 .5rem;font-size:1.05rem;color:#ff8b83");
+          h.textContent = "La aplicación no pudo arrancar";
+
+          var p = document.createElement("p");
+          p.setAttribute("style", "margin:0 0 1rem;opacity:.75");
+          p.textContent = "Falló al cargar el código, antes de dibujar nada. Copia esto para diagnosticarlo.";
+
+          var pre = document.createElement("pre");
+          pre.setAttribute(
+            "style",
+            "white-space:pre-wrap;word-break:break-word;font-size:12px;background:rgba(0,0,0,.3);" +
+              "padding:.75rem;border-radius:8px;margin:0;overflow:auto;max-height:24rem"
+          );
+          pre.textContent = title + "\n\n" + detail;
+
+          box.appendChild(h);
+          box.appendChild(p);
+          box.appendChild(pre);
+          root.appendChild(box);
+        }
+
+        window.addEventListener("error", function (e) {
+          var stack = (e.error && e.error.stack) || e.filename + ":" + e.lineno + ":" + e.colno;
+          paint(e.message || "Error al cargar un módulo", stack);
+        });
+
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e.reason;
+          paint("Promesa rechazada sin capturar", (r && (r.stack || r.message)) || String(r));
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
